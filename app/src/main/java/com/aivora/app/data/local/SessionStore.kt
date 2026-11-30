@@ -92,6 +92,7 @@ object SessionStore {
         Handler(Looper.getMainLooper()).post { LiveKitCallController.disconnect() }
         context.getSystemService(NotificationManager::class.java)?.cancelAll()
         ChatListCache.clear(context)
+        DeletedChats.clearAll(context)
         MessageCache.clear(context)
         InMemoryStatusStore.clear()
         StatusCache.clear(context)

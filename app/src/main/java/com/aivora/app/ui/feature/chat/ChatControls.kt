@@ -275,6 +275,7 @@ object ChatControls {
         onSearch: (() -> Unit)? = null,
         onClear: (() -> Unit)? = null,
         onReport: (() -> Unit)? = null,
+        onDelete: (() -> Unit)? = null,
         onViewInfo: (() -> Unit)? = null,
         onWallpaper: (() -> Unit)? = null,
         onScheduleCall: (() -> Unit)? = null,
@@ -456,6 +457,14 @@ object ChatControls {
                 AivoraSheetAction("Clear chat", AppIcons.Delete, danger = true) {
                     onDismiss()
                     onClear()
+                },
+            )
+        }
+        if (onDelete != null && !chat.isGroup) {
+            add(
+                AivoraSheetAction("Delete chat", AppIcons.Delete, danger = true) {
+                    onDismiss()
+                    onDelete()
                 },
             )
         }

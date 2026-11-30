@@ -491,10 +491,11 @@ private fun ChatsTab(
     var menuChat by remember { mutableStateOf<LocalChat?>(null) }
     val customLists by com.aivora.app.data.local.ChatListsStore.lists.collectAsState()
     // PERF M6: stop collecting chat list while another home tab is settled.
-    var allChats by remember { mutableStateOf(InMemoryChatStore.chats.value) }
+    // A direct chat opened from search but never written in stays off the list.
+    var allChats by remember { mutableStateOf(InMemoryChatStore.chats.value.filter { it.isGroup || it.hasMessages }) }
     LaunchedEffect(selected) {
         if (!selected) return@LaunchedEffect
-        InMemoryChatStore.chats.collect { allChats = it }
+        InMemoryChatStore.chats.collect { list -> allChats = list.filter { it.isGroup || it.hasMessages } }
     }
     LaunchedEffect(useRemote, selected) {
         if (!selected || !useRemote) return@LaunchedEffect
@@ -695,6 +696,27 @@ private fun ChatsTab(
                                     Toast.makeText(context, "Report sent", Toast.LENGTH_SHORT).show()
                                 }.onFailure {
                                     Toast.makeText(context, "Could not send report", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }
+                    },
+                    onDelete = {
+                        ChatControls.confirm(
+                            "Delete this chat?",
+                            "Messages in this chat will be removed from your phone and the chat leaves your list. ${live.title} keeps their copy.",
+                            "Delete chat",
+                        ) {
+                            scope.launch {
+                                val ok = !useRemote ||
+                                    runCatching { api.postConversationsIdClear(live.id) }.isSuccess
+                                if (ok) {
+                                    com.aivora.app.data.local.DeletedChats.mark(context, live.id)
+                                    InMemoryChatStore.clearChat(live.id, context)
+                                    InMemoryChatStore.removeChat(live.id, context)
+                                    com.aivora.app.data.local.ChatListCache.save(context, InMemoryChatStore.chats.value)
+                                    Toast.makeText(context, "Chat deleted", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    Toast.makeText(context, "Could not delete chat", Toast.LENGTH_SHORT).show()
                                 }
                             }
                         }

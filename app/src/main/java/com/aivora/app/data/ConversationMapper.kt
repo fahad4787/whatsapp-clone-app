@@ -56,6 +56,7 @@ fun ConversationDto.toLocalChat(): LocalChat {
         lastMine = lastMine,
         lastStatus = lastStatus,
         previewSender = previewSender,
+        hasMessages = lastMessage != null,
     )
 }
 

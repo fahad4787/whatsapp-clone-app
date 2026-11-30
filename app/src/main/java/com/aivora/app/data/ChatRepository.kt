@@ -35,7 +35,9 @@ object ChatRepository {
         val appCtx = context.applicationContext
         val deferred = async(Dispatchers.IO) {
             runCatching {
-                val remote = api().getConversations().items.map { it.toLocalChat() }
+                val remote = api().getConversations().items
+                    .filter { com.aivora.app.data.local.DeletedChats.keep(appCtx, it.id.orEmpty(), it.lastMessageAt) }
+                    .map { it.toLocalChat() }
                 InMemoryChatStore.replaceFromRemote(remote)
                 ChatListCache.save(appCtx, remote)
                 true

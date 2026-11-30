@@ -1047,6 +1047,7 @@ fun ChatIdScreen(
                             api.postConversationsIdClear(chatId)
                         }.isSuccess
                         if (ok) {
+                            com.aivora.app.data.local.DeletedChats.mark(context, chatId)
                             InMemoryChatStore.clearChat(chatId, context)
                             InMemoryChatStore.removeChat(chatId, context)
                             onBack?.invoke()

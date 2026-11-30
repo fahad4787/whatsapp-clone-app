@@ -151,8 +151,13 @@ object InMemoryChatStore {
         }
     }
 
-    fun upsertChat(chat: LocalChat, promote: Boolean = true) {
+    fun upsertChat(incoming: LocalChat, promote: Boolean = true) {
         _chats.update { list ->
+            // Settings / info responses carry no last message; never let them hide a chat that has one.
+            val chat = if (incoming.hasMessages ||
+                list.find { it.id == incoming.id }?.hasMessages != true &&
+                messageFlows[incoming.id]?.value.isNullOrEmpty()
+            ) incoming else incoming.copy(hasMessages = true)
             if (promote) {
                 listOf(chat) + list.filterNot { c -> c.id == chat.id }
             } else {
@@ -168,7 +173,7 @@ object InMemoryChatStore {
                 if (found) mapped else list + chat
             }
         }
-        messageFlows.getOrPut(chat.id) { MutableStateFlow(emptyList()) }
+        messageFlows.getOrPut(incoming.id) { MutableStateFlow(emptyList()) }
     }
 
     /** Stable per-chat flow — do not wrap in a new asStateFlow() each call (breaks collect). */
@@ -424,6 +429,7 @@ object InMemoryChatStore {
                         previewSender = previewSender(c, last),
                         time = last.time,
                         unread = 0,
+                        hasMessages = true,
                     )
                 } else {
                     c.copy(preview = "No messages", previewSender = null, unread = 0)
@@ -505,6 +511,7 @@ object InMemoryChatStore {
                     },
                     time = time,
                     unread = unread,
+                    hasMessages = true,
                     archived = if (unarchive) false else current.archived,
                     lastMine = if (!alreadyHad || isLatest) after.lastOrNull()?.mine ?: message.mine else current.lastMine,
                     lastStatus = if (!alreadyHad || isLatest) {
@@ -535,6 +542,7 @@ object InMemoryChatStore {
             val updated = current.copy(
                 preview = preview,
                 previewSender = previewSender(current, message),
+                hasMessages = true,
                 time = "Now",
                 unread = if (message.mine) 0 else current.unread + 1,
                 lastMine = message.mine,

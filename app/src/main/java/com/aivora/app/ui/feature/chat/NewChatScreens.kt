@@ -60,7 +60,7 @@ fun NewChatScreen(
         },
     ) {
         InfoBanner("Find anyone by their full phone number. Recent contacts are listed below.")
-        SearchField(query, { query = it }, "Search name or phone number")
+        SearchField(query, { query = it; error = null }, "Search name or phone number")
         val err = error ?: search.error
         if (err != null) {
             Text(err, color = AivoraColors.Danger, fontSize = 13.sp)
@@ -74,8 +74,18 @@ fun NewChatScreen(
                 scope.launch {
                     try {
                         val conv = api.postConversationsDirect(DirectBody(userId = peerId))
-                        InMemoryChatStore.openNewDirect(conv.toLocalChat())
+                        val local = conv.toLocalChat()
+                        // A chat deleted earlier opens empty and stays off the list until a message is sent.
+                        InMemoryChatStore.openNewDirect(
+                            if (com.aivora.app.data.local.DeletedChats.isDeleted(context, local.id)) {
+                                local.copy(hasMessages = false, preview = "Say hello", previewSender = null)
+                            } else {
+                                local
+                            },
+                        )
                         onNavigate(Routes.ChatId.replace("{id}", conv.id.orEmpty()))
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         error = com.aivora.app.data.api.ApiErrors.message(e, "Could not start chat")
                     } finally {

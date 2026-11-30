@@ -41,6 +41,7 @@ object ChatListCache {
         val onlyAdminsCanEditInfo: Boolean = false,
         val wallpaper: String? = null,
         val previewSender: String? = null,
+        val hasMessages: Boolean = true,
     )
 
     fun load(context: Context): List<LocalChat> {
@@ -73,6 +74,7 @@ object ChatListCache {
                     onlyAdminsCanEditInfo = it.onlyAdminsCanEditInfo,
                     wallpaper = it.wallpaper,
                     previewSender = it.previewSender,
+                    hasMessages = it.hasMessages,
                 )
             }
         }.getOrDefault(emptyList())
@@ -105,6 +107,7 @@ object ChatListCache {
                 onlyAdminsCanEditInfo = it.onlyAdminsCanEditInfo,
                 wallpaper = it.wallpaper,
                 previewSender = it.previewSender,
+                hasMessages = it.hasMessages,
             )
         }
         runCatching {

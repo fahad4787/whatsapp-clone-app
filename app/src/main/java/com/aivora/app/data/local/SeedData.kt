@@ -43,6 +43,8 @@ data class LocalChat(
     val lastStatus: MessageDeliveryStatus? = null,
     /** Group only: who wrote the last message, when it was somebody else. */
     val previewSender: String? = null,
+    /** False for a direct chat nobody has written in yet; the home list hides it. */
+    val hasMessages: Boolean = true,
 ) {
     /** Preview line as the chat list shows it. */
     val listPreview: String get() = previewSender?.let { "$it: $preview" } ?: preview

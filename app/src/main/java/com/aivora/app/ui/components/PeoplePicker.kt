@@ -41,6 +41,8 @@ import com.aivora.app.data.ChatRepository
 import com.aivora.app.data.local.InMemoryPeopleStore
 import com.aivora.app.data.model.UserDto
 import com.aivora.app.ui.theme.AivoraColors
+import com.aivora.app.data.api.ApiErrors
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
 /** Shared people list for New chat / New group / Add participants. */
@@ -54,7 +56,7 @@ fun rememberPeopleSearch(query: String, excludeIds: Set<String> = emptySet()): P
     var people by remember(query) {
         mutableStateOf(seed.filter { it.id !in excludeIds })
     }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember(query) { mutableStateOf<String?>(null) }
     var loading by remember(query) { mutableStateOf(seed.isEmpty()) }
     val api = remember { ChatRepository.api() }
     LaunchedEffect(query, excludeIds) {
@@ -67,15 +69,17 @@ fun rememberPeopleSearch(query: String, excludeIds: Set<String> = emptySet()): P
         }
         // Debounce typing; blank directory can fetch immediately when cold.
         if (q.isNotEmpty()) delay(220)
-        runCatching {
-            api.getPeopleSearch(q.ifBlank { null }, limit = 100).items
-        }.onSuccess { list ->
+        // A new keystroke cancels this effect; that cancellation is not an error to show.
+        try {
+            val list = api.getPeopleSearch(q.ifBlank { null }, limit = 100).items
             InMemoryPeopleStore.put(q, list)
             people = list.filter { it.id !in excludeIds }
             error = null
             loading = false
-        }.onFailure {
-            if (people.isEmpty()) error = it.message ?: "Could not load people"
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (people.isEmpty()) error = ApiErrors.message(e, "Could not load people")
             loading = false
         }
     }
