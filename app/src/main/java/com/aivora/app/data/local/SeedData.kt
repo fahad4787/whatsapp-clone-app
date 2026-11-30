@@ -175,7 +175,6 @@ data class LocalMessage(
     /** Client-generated id; lets an optimistic (Sending) bubble be replaced by the server copy. */
     val clientId: String? = null,
 ) {
-    val edited: Boolean get() = !editedAtIso.isNullOrBlank()
 }
 
 /** Seed data for the in-memory store (no persistence). */

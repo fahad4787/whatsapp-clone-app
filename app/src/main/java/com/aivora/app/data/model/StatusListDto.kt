@@ -13,7 +13,3 @@ data class StatusViewerListDto(
     @SerialName("items") val items: List<StatusViewerDto> = emptyList(),
 )
 
-@Serializable
-data class StatusReactionBody(
-    @SerialName("reaction") val reaction: String? = null,
-)

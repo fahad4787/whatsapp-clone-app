@@ -13,7 +13,6 @@ import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 import retrofit2.http.Streaming
-import retrofit2.http.Url
 
 /**
  * REST surface recovered from APK Retrofit interface (`te0`).
@@ -25,21 +24,10 @@ import retrofit2.http.Url
  */
 interface AivoraApi {
 
-    @POST("api/media/presign")
-    suspend fun postMediaPresign(
-        @Body body: com.aivora.app.data.model.MediaPresignBody,
-    ): com.aivora.app.data.model.MediaPresignDto
-
     @Multipart
     @POST("api/media/upload")
     suspend fun postMediaUpload(
         @Part file: okhttp3.MultipartBody.Part,
-    ): com.aivora.app.data.model.MediaUploadResultDto
-
-    @PUT
-    suspend fun putMediaUpload(
-        @Url url: String,
-        @Body body: okhttp3.RequestBody,
     ): com.aivora.app.data.model.MediaUploadResultDto
 
     @POST("api/channels/{slug}/posts/{postId}/reaction")
@@ -54,17 +42,6 @@ interface AivoraApi {
         @Body body: com.aivora.app.data.model.PushTokenBody,
     ): com.aivora.app.data.model.DeviceDto
 
-    @PATCH("api/me/devices/{id}/push-token")
-    suspend fun patchMeDevicesIdPushToken(
-        @Path("id") id: String,
-        @Body body: com.aivora.app.data.model.PushTokenBody,
-    ): com.aivora.app.data.model.DeviceDto
-
-    @POST("api/auth/link/claim")
-    suspend fun postAuthLinkClaim(
-        @Body body: com.aivora.app.data.model.DeviceLinkCodeBody,
-    ): com.aivora.app.data.model.DeviceLinkPollResult
-
     @GET("api/people/search")
     suspend fun getPeopleSearch(
         @Query("q") q: String? = null,
@@ -74,12 +51,6 @@ interface AivoraApi {
     @POST("api/reports")
     suspend fun postReports(
         @Body body: com.aivora.app.data.model.ReportRequestBody,
-    ): okhttp3.ResponseBody
-
-    @POST("api/conversations/{id}/clear-unstarred")
-    suspend fun postConversationsIdClearUnstarred(
-        @Path("id") id: String,
-            @Body body: Map<String, @JvmSuppressWildcards Any?>,
     ): okhttp3.ResponseBody
 
     @PUT("api/me/privacy")
@@ -112,37 +83,11 @@ interface AivoraApi {
         @Query("limit") limit: Int? = null,
     ): com.aivora.app.data.model.MessageListDto
 
-    @POST("api/invites/{code}/join")
-    suspend fun postInvitesCodeJoin(
-        @Path("code") code: String,
-            @Body body: Map<String, @JvmSuppressWildcards Any?>,
-    ): okhttp3.ResponseBody
-
-    @POST("api/auth/passkey/options")
-    suspend fun postAuthPasskeyOptions(
-        @Body body: Map<String, @JvmSuppressWildcards Any?>,
-    ): okhttp3.ResponseBody
-
     @POST("api/call-links/{code}")
     suspend fun postCallLinksCode(
         @Path("code") code: String,
         @Body body: com.aivora.app.data.model.EmptyRequestBody = com.aivora.app.data.model.EmptyRequestBody(),
     ): com.aivora.app.data.model.CallLinkJoinDto
-
-    @GET("api/call-links/{code}")
-    suspend fun getCallLinksCode(
-        @Path("code") code: String,
-    ): com.aivora.app.data.model.CallLinkDto
-
-    @GET("api/conversations/{id}/pins")
-    suspend fun getConversationsIdPins(
-        @Path("id") id: String,
-    ): okhttp3.ResponseBody
-
-    @DELETE("api/calls/history/{callId}")
-    suspend fun deleteCallsHistoryCallId(
-        @Path("callId") callId: String,
-    ): okhttp3.ResponseBody
 
     @DELETE("api/messages/{id}/star")
     suspend fun deleteMessagesIdStar(
@@ -175,11 +120,6 @@ interface AivoraApi {
         @Body body: com.aivora.app.data.model.BlockBody,
     ): com.aivora.app.data.model.BlockItemDto
 
-    @DELETE("api/messages/{id}/rsvp")
-    suspend fun deleteMessagesIdRsvp(
-        @Path("id") id: String,
-    ): okhttp3.ResponseBody
-
     @POST("api/conversations/{id}/read")
     suspend fun postConversationsIdRead(
         @Path("id") id: String,
@@ -200,16 +140,6 @@ interface AivoraApi {
     @GET("api/scheduled-calls")
     suspend fun getScheduledCalls(
         @Query("scope") scope: String? = null,
-    ): okhttp3.ResponseBody
-
-    @GET("api/scheduled-calls/{id}")
-    suspend fun getScheduledCallsId(
-        @Path("id") id: String,
-    ): okhttp3.ResponseBody
-
-    @GET("api/users/{id}/common-groups")
-    suspend fun getUsersIdCommonGroups(
-        @Path("id") id: String,
     ): okhttp3.ResponseBody
 
     @PUT("api/me")
@@ -258,11 +188,6 @@ interface AivoraApi {
         @Body body: com.aivora.app.data.model.ChatListOrderBody,
     ): com.aivora.app.data.model.ChatListListDto
 
-    @PUT("api/me/privacy")
-    suspend fun putMePrivacyAlt(
-        @Body body: com.aivora.app.data.model.PrivacySettingsBody,
-    ): com.aivora.app.data.model.PrivacySettingsDto
-
     @GET("api/app/config")
     suspend fun getAppConfig(): com.aivora.app.data.model.AppConfigDto
 
@@ -274,19 +199,9 @@ interface AivoraApi {
         @Body body: com.aivora.app.data.model.DeliveredBody,
     ): okhttp3.ResponseBody
 
-    @POST("api/auth/passkey")
-    suspend fun postAuthPasskey(
-        @Body body: Map<String, @JvmSuppressWildcards Any?>,
-    ): okhttp3.ResponseBody
-
     @POST("api/auth/otp/verify")
     suspend fun postAuthOtpVerify(
         @Body body: com.aivora.app.data.model.OtpVerifyBody,
-    ): com.aivora.app.data.model.RefreshResult
-
-    @POST("api/auth/refresh")
-    suspend fun postAuthRefresh(
-        @Body body: com.aivora.app.data.model.RefreshBody,
     ): com.aivora.app.data.model.RefreshResult
 
     @POST("api/scheduled-calls")
@@ -313,11 +228,6 @@ interface AivoraApi {
     @GET("api/me/live-locations")
     suspend fun getMeLiveLocations(): com.aivora.app.data.model.LiveLocationListDto
 
-    @POST("api/me/passkeys/options")
-    suspend fun postMePasskeysOptions(
-        @Body body: Map<String, @JvmSuppressWildcards Any?>,
-    ): okhttp3.ResponseBody
-
     @POST("api/me/chat-lock/unlock")
     suspend fun postMeChatLockUnlock(
         @Body body: com.aivora.app.data.model.ChatLockPinBody,
@@ -340,28 +250,10 @@ interface AivoraApi {
         @Body body: com.aivora.app.data.model.LiveLocationBody,
     ): com.aivora.app.data.model.MessageDto
 
-    @GET("api/conversations/{id}/media/counts")
-    suspend fun getConversationsIdMediaCounts(
-        @Path("id") id: String,
-    ): com.aivora.app.data.model.MediaCountsDto
-
     @POST("api/calls")
     suspend fun postCalls(
         @Body body: com.aivora.app.data.model.CallStartBody,
     ): com.aivora.app.data.model.CallTokenResult
-
-    @PATCH("api/me/username")
-    suspend fun patchMeUsername(
-        @Body body: Map<String, @JvmSuppressWildcards Any?>,
-    ): okhttp3.ResponseBody
-
-    @GET("api/maps/reverse")
-    suspend fun getMapsReverse(): okhttp3.ResponseBody
-
-    @POST("api/auth/logout")
-    suspend fun postAuthLogout(
-        @Body body: Map<String, @JvmSuppressWildcards Any?>,
-    ): okhttp3.ResponseBody
 
     @POST("api/messages/{id}/vote")
     suspend fun postMessagesIdVote(
@@ -389,12 +281,6 @@ interface AivoraApi {
     suspend fun deleteConversationsId(
         @Path("id") id: String,
     ): okhttp3.ResponseBody
-
-    @GET("api/countries")
-    suspend fun getCountries(): okhttp3.ResponseBody
-
-    @DELETE("api/me/starred")
-    suspend fun deleteMeStarred(): okhttp3.ResponseBody
 
     @GET("api/communities")
     suspend fun getCommunities(): com.aivora.app.data.model.CommunityListDto
@@ -458,12 +344,6 @@ interface AivoraApi {
         @Body body: com.aivora.app.data.model.DeviceLinkCodeBody,
     ): okhttp3.ResponseBody
 
-    @POST("api/status/{id}/reaction")
-    suspend fun postStatusIdReaction(
-        @Path("id") id: String,
-        @Body body: com.aivora.app.data.model.StatusReactionBody,
-    ): okhttp3.ResponseBody
-
     @PATCH("api/me/two-step")
     suspend fun patchMeTwoStep(
         @Body body: com.aivora.app.data.model.TwoStepEnableBody,
@@ -474,20 +354,6 @@ interface AivoraApi {
         @Path("id") id: String,
         @Path("userId") userId: String,
     ): com.aivora.app.data.model.ConversationDto
-
-    @POST("api/calls/{id}/invite")
-    suspend fun postCallsIdInvite(
-        @Path("id") id: String,
-            @Body body: Map<String, @JvmSuppressWildcards Any?>,
-    ): okhttp3.ResponseBody
-
-    @GET("api/search/messages")
-    suspend fun getSearchMessages(): okhttp3.ResponseBody
-
-    @DELETE("api/me/devices/{id}/push-token")
-    suspend fun deleteMeDevicesIdPushToken(
-        @Path("id") id: String,
-    ): okhttp3.ResponseBody
 
     @GET("api/channels/{slug}")
     suspend fun getChannelsSlug(
@@ -501,9 +367,6 @@ interface AivoraApi {
         @Query("limit") limit: Int? = null,
         @Query("before") before: String? = null,
     ): com.aivora.app.data.model.MessageListDto
-
-    @GET("api/me/username")
-    suspend fun getMeUsername(): okhttp3.ResponseBody
 
     @PUT("api/conversations/{id}/settings")
     suspend fun putConversationsIdSettings(
@@ -536,14 +399,6 @@ interface AivoraApi {
         @Path("code") code: String,
     ): com.aivora.app.data.model.DeviceLinkPollResult
 
-    @POST("api/contacts/sync")
-    suspend fun postContactsSync(
-        @Body body: Map<String, @JvmSuppressWildcards Any?>,
-    ): okhttp3.ResponseBody
-
-    @GET("api/users/by-username")
-    suspend fun getUsersByUsername(): okhttp3.ResponseBody
-
     @GET("api/users/{id}")
     suspend fun getUsersId(
         @Path("id") id: String,
@@ -554,11 +409,6 @@ interface AivoraApi {
         @Path("id") id: String,
         @Body body: com.aivora.app.data.model.EmptyRequestBody,
     ): com.aivora.app.data.model.MessageDto
-
-    @DELETE("api/me/passkeys/{id}")
-    suspend fun deleteMePasskeysId(
-        @Path("id") id: String,
-    ): okhttp3.ResponseBody
 
     @GET("api/conversations/{id}")
     suspend fun getConversationsId(
@@ -591,9 +441,6 @@ interface AivoraApi {
     suspend fun postMeTwoStepOff(
         @Body body: com.aivora.app.data.model.TwoStepPinBody,
     ): com.aivora.app.data.model.TwoStepStatusDto
-
-    @GET("api/me/passkeys")
-    suspend fun getMePasskeys(): okhttp3.ResponseBody
 
     @POST("api/conversations/direct")
     suspend fun postConversationsDirect(
@@ -637,11 +484,6 @@ interface AivoraApi {
     @DELETE("api/me/email")
     suspend fun deleteMeEmail(): com.aivora.app.data.model.AccountEmailDto
 
-    @POST("api/me/delete/request")
-    suspend fun postMeDeleteRequest(
-        @Body body: Map<String, @JvmSuppressWildcards Any?>,
-    ): okhttp3.ResponseBody
-
     @GET("api/me/chat-lock")
     suspend fun getMeChatLock(): com.aivora.app.data.model.ChatLockDto
 
@@ -653,25 +495,11 @@ interface AivoraApi {
     @GET("api/me/starred")
     suspend fun getMeStarred(): com.aivora.app.data.model.MessageListDto
 
-    @GET("api/conversations/{id}/messages")
-    suspend fun getConversationsIdMessagesAlt(
-        @Path("id") id: String,
-    ): okhttp3.ResponseBody
-
     @POST("api/messages/{id}/rsvp")
     suspend fun postMessagesIdRsvp(
         @Path("id") id: String,
         @Body body: com.aivora.app.data.model.RsvpBody,
     ): com.aivora.app.data.model.MessageDto
-
-    @GET("api/users/lookup")
-    suspend fun getUsersLookup(): okhttp3.ResponseBody
-
-    @PUT("api/conversations/{id}/settings")
-    suspend fun putConversationsIdSettingsAlt(
-        @Path("id") id: String,
-            @Body body: Map<String, @JvmSuppressWildcards Any?>,
-    ): okhttp3.ResponseBody
 
     @GET("api/channels")
     suspend fun getChannels(
@@ -688,25 +516,8 @@ interface AivoraApi {
         @Path("slug") slug: String,
     ): com.aivora.app.data.model.ChannelPostListDto
 
-    @DELETE("api/messages/{id}/vote")
-    suspend fun deleteMessagesIdVote(
-        @Path("id") id: String,
-    ): okhttp3.ResponseBody
-
-    @PUT("api/scheduled-calls/{id}")
-    suspend fun putScheduledCallsId(
-        @Path("id") id: String,
-        @Body body: com.aivora.app.data.model.ScheduledCallUpdateBody,
-    ): com.aivora.app.data.model.ScheduledCallDto
-
     @GET("api/me/devices")
     suspend fun getMeDevices(): com.aivora.app.data.model.DeviceListDto
-
-    @GET("api/maps/search")
-    suspend fun getMapsSearch(): okhttp3.ResponseBody
-
-    @DELETE("api/calls/history")
-    suspend fun deleteCallsHistory(): okhttp3.ResponseBody
 
     @Streaming
     @GET("api/conversations/{id}/export")
@@ -719,14 +530,6 @@ interface AivoraApi {
     @GET("api/me/backup")
     suspend fun getMeBackup(
         @Query("media") media: Int = 0,
-    ): okhttp3.ResponseBody
-
-    @GET("api/contacts")
-    suspend fun getContacts(): okhttp3.ResponseBody
-
-    @POST("api/auth/two-step/reset/confirm")
-    suspend fun postAuthTwoStepResetConfirm(
-        @Body body: Map<String, @JvmSuppressWildcards Any?>,
     ): okhttp3.ResponseBody
 
     @POST("api/messages/{id}/forward")
@@ -751,11 +554,6 @@ interface AivoraApi {
     suspend fun postConversationsIdLeave(
         @Path("id") id: String,
         @Body body: com.aivora.app.data.model.EmptyRequestBody = com.aivora.app.data.model.EmptyRequestBody(),
-    ): okhttp3.ResponseBody
-
-    @POST("api/auth/logout")
-    suspend fun postAuthLogoutAlt(
-        @Body body: Map<String, @JvmSuppressWildcards Any?>,
     ): okhttp3.ResponseBody
 
     @PUT("api/conversations/{id}/info")
@@ -814,14 +612,6 @@ interface AivoraApi {
 
     @GET("api/me")
     suspend fun getMe(): com.aivora.app.data.model.UserDto
-
-    @GET("api/me/starred")
-    suspend fun getMeStarredAlt(): okhttp3.ResponseBody
-
-    @POST("api/me/passkeys")
-    suspend fun postMePasskeys(
-        @Body body: Map<String, @JvmSuppressWildcards Any?>,
-    ): okhttp3.ResponseBody
 
     @POST("api/auth/link/approve")
     suspend fun postAuthLinkApprove(

@@ -11,8 +11,6 @@ class VoiceRecorder(private val context: Context) {
     private var file: File? = null
     private var startedAtMs: Long = 0L
 
-    val isRecording: Boolean get() = recorder != null
-
     fun start(): Boolean {
         stopInternal(discard = true)
         val dir = File(context.cacheDir, "voice").apply { mkdirs() }

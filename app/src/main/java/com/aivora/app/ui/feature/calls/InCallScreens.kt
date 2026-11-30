@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.CallEnd
 import androidx.compose.material.icons.filled.Cameraswitch
@@ -37,15 +36,12 @@ import androidx.compose.material.icons.filled.VideocamOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,6 +65,8 @@ import io.livekit.android.renderer.TextureViewRenderer
 import io.livekit.android.room.track.VideoTrack
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /** Bolta Figma call tokens (file EWBSJebF5KWRv6BIGzq1VO). */
 private val CallBg: Color get() = AivoraColors.LightBackground
@@ -215,14 +213,6 @@ private fun InCallContent(
 
     // Like WhatsApp: "Calling" until the other phone has the call, then "Ringing".
     val peerRinging = session?.callId != null && session?.callId == ringingCallId
-    val statusLine = when {
-        leaveLabel != null -> leaveLabel!!
-        !roomConnected -> "Connecting…"
-        session?.asCaller == true && !isLive && peerRinging -> "Ringing…"
-        session?.asCaller == true && !isLive -> "Calling…"
-        isLive -> formatElapsed(elapsedSec)
-        else -> "Connecting…"
-    }
     val connectedLabel = when {
         leaveLabel != null -> leaveLabel!!
         isLive -> "Connected"

@@ -85,7 +85,6 @@ object RealtimeClient {
 
     /** conversationId → set of online peer user ids (chat open in that room). */
     private val _roomOnline = MutableStateFlow<Map<String, Set<String>>>(emptyMap())
-    val roomOnline: StateFlow<Map<String, Set<String>>> = _roomOnline.asStateFlow()
 
     private val joinedRooms = mutableSetOf<String>()
     /** WS timeouts/ping differ from HTTP; share dispatcher + pool with [NetworkModule]. */

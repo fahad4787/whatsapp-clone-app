@@ -80,11 +80,6 @@ object InMemoryStatusStore {
             .filter { it.authorId == authorId && it.mine == mine }
             .sortedBy { it.createdAtMs }
 
-    fun replaceAll(list: List<LocalStatus>) {
-        usingRemote = true
-        _statuses.value = list
-    }
-
     /**
      * Apply full feed from network without blanking a painted list.
      * Keeps local "viewed" if remote lags; skips emit when snapshot unchanged.

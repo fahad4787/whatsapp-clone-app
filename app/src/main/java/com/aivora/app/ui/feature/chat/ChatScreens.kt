@@ -3,21 +3,17 @@ package com.aivora.app.ui.feature.chat
 import androidx.compose.foundation.basicMarquee
 import com.aivora.app.ui.icons.AppIcons
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +23,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -35,9 +30,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -48,35 +41,26 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Forward
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContactPage
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.EmojiEmotions
 import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Archive
-import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Poll
-import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Reply
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -84,10 +68,7 @@ import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.material.icons.filled.Unarchive
 import android.Manifest
-import android.content.Intent
-import android.media.MediaPlayer
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -95,9 +76,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material.icons.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.Photo
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -110,12 +89,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -123,9 +99,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -144,15 +117,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.withStarted
 import androidx.recyclerview.widget.ConcatAdapter
-import coil3.compose.AsyncImage
 import com.aivora.app.data.ChatRepository
 import com.aivora.app.data.api.AivoraApi
-import com.aivora.app.ui.media.rememberBubbleImageModel
 import com.aivora.app.data.local.InMemoryChatStore
 import com.aivora.app.data.local.LocalMediaKind
 import com.aivora.app.data.local.LocalMessage
 import com.aivora.app.data.local.LocalReplyPreview
-import com.aivora.app.data.local.MessageDeliveryStatus
 import com.aivora.app.data.local.PendingChatMedia
 import com.aivora.app.data.local.SessionStore
 import com.aivora.app.data.model.EditMessageBody
@@ -186,15 +156,15 @@ import com.aivora.app.ui.icons.AivoraIcons
 import com.aivora.app.ui.media.VoiceRecorder
 import com.aivora.app.ui.media.hasMicPermission
 import com.aivora.app.ui.media.rememberMediaActions
-import com.aivora.app.ui.motion.AivoraTweenFast
 import com.aivora.app.ui.motion.rememberAivoraHaptics
 import com.aivora.app.ui.navigation.Routes
 import com.aivora.app.ui.theme.AivoraColors
-import com.aivora.app.ui.theme.AivoraDimens
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import java.util.UUID
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 private val ReactionEmojis = listOf("👍", "❤️", "😂", "😮", "😢", "🙏")
 
@@ -1760,44 +1730,6 @@ private fun ChatMessageList(
     }
 }
 
-/** Fixed-size media slot. Remote URLs respect auto-download until tapped (Wave 58). */
-@Composable
-private fun ChatMediaImage(
-    uri: String,
-    contentDescription: String,
-    kind: com.aivora.app.data.AutoDownloadPolicy.Kind,
-) {
-    val context = LocalContext.current
-    val remote = uri.startsWith("http://") || uri.startsWith("https://")
-    var unlocked by remember(uri) { mutableStateOf(false) }
-    val blocked = remote && !unlocked &&
-        !com.aivora.app.data.AutoDownloadPolicy.allows(context, kind)
-    Box(
-        modifier = Modifier
-            .widthIn(min = 160.dp, max = 236.dp)
-            .heightIn(min = 120.dp, max = 196.dp)
-            .clip(RoundedCornerShape(AivoraDimens.RadiusMd))
-            .background(AivoraColors.PrimarySoft)
-            .then(if (blocked) Modifier.clickable { unlocked = true } else Modifier),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (blocked) {
-            Text(
-                "Tap to download",
-                color = AivoraColors.TextSecondary,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        } else {
-            AsyncImage(
-                model = rememberBubbleImageModel(uri),
-                contentDescription = contentDescription,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
-        }
-    }
-}
-
 @Composable
 internal fun AivoraAlertDialog(
     title: String,
@@ -2143,501 +2075,6 @@ private fun ChatHeaderIconButton(
     }
 }
 
-@Composable
-private fun DateSeparator(label: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        HorizontalDivider(
-                modifier = Modifier.weight(1f),
-            color = AivoraColors.ChatDivider,
-        )
-        Text(
-            label,
-            modifier = Modifier.padding(horizontal = 14.dp),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Medium,
-            color = AivoraColors.TextSecondary,
-        )
-        HorizontalDivider(
-            modifier = Modifier.weight(1f),
-            color = AivoraColors.ChatDivider,
-        )
-    }
-}
-
-/** WhatsApp/Bolta-style centered info strip (disappearing, call notices, etc.). */
-@Composable
-private fun SystemNotice(body: String) {
-    val isCall = body.contains("call", ignoreCase = true)
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .background(
-                    if (isCall) AivoraColors.SurfaceMuted
-                    else AivoraColors.SoftMint,
-                )
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            if (isCall) {
-                Icon(
-                    imageVector = if (body.contains("video", ignoreCase = true)) {
-                        AppIcons.Videocam
-                    } else {
-                        AppIcons.Call
-                    },
-                    contentDescription = null,
-                    tint = AivoraColors.TextSecondary,
-                    modifier = Modifier.size(14.dp),
-                )
-            }
-            Text(
-                body,
-                style = MaterialTheme.typography.labelMedium,
-                color = if (isCall) AivoraColors.TextSecondary else AivoraColors.InfoGreen,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-        }
-    }
-}
-
-@Composable
-private fun MessageRow(
-    message: LocalMessage,
-    isGroup: Boolean,
-    dark: Boolean,
-    forceSingleTick: Boolean = false,
-    onLongPress: (LocalMessage) -> Unit = {},
-    onVote: (LocalMessage, optionId: String) -> Unit = { _, _ -> },
-    onRsvp: (LocalMessage, answer: String) -> Unit = { _, _ -> },
-    onOpenViewOnce: (LocalMessage) -> Unit = {},
-) {
-    val mine = message.mine
-    val voiceSecs = message.voiceDurationSec
-    val displayStatus = if (forceSingleTick && mine) MessageDeliveryStatus.Sent else message.status
-    // Keep handler identity stable across parent recompositions so Lazy items can skip.
-    val longPress by rememberUpdatedState(onLongPress)
-    val vote by rememberUpdatedState(onVote)
-    val rsvp by rememberUpdatedState(onRsvp)
-    val openViewOnce by rememberUpdatedState(onOpenViewOnce)
-    val bubbleBg = when {
-        mine -> AivoraColors.BubbleMine
-        dark -> AivoraColors.BubbleOtherDark
-        else -> AivoraColors.BubbleOtherLight
-    }
-    val shape = if (mine) BubbleMineShape else BubbleOtherShape
-    // Plain text is ~90% of fling work — keep that path tiny (no clip + no combinedClickable).
-    val plainText = voiceSecs == null &&
-        message.mediaUri == null &&
-        message.mediaKind == null &&
-        message.poll == null &&
-        message.location == null &&
-        message.contact == null &&
-        message.event == null &&
-        message.linkPreview == null &&
-        !message.viewOnce &&
-        !message.disappeared &&
-        !message.deletedForEveryone &&
-        message.replyTo == null &&
-        message.reactions.isEmpty() &&
-        !message.forwarded
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 1.dp)
-            .pointerInput(message.id) {
-                detectTapGestures(onLongPress = { longPress(message) })
-            },
-        horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start,
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        // Avatars only in groups — 1:1 WhatsApp style + cheaper scroll.
-        if (!mine && isGroup) {
-            Avatar(message.senderName ?: "Peer", size = 16)
-            Spacer(modifier = Modifier.width(4.dp))
-        }
-        if (plainText) {
-            PlainTextBubble(
-                message = message,
-                mine = mine,
-                dark = dark,
-                isGroup = isGroup,
-                bubbleBg = bubbleBg,
-                shape = shape,
-                displayStatus = displayStatus,
-            )
-            return@Row
-        }
-        Column(
-            modifier = Modifier
-                .widthIn(max = if (voiceSecs != null) 280.dp else 260.dp)
-                .wrapContentWidth()
-                .background(bubbleBg, shape)
-                .then(
-                    if (!mine && !dark) {
-                        Modifier.border(1.dp, AivoraColors.ChatDivider, shape)
-                    } else {
-                        Modifier
-                    },
-                )
-                .padding(
-                    horizontal = if (message.mediaUri != null) 8.dp else 12.dp,
-                    vertical = 8.dp,
-                ),
-        ) {
-            if (!mine && isGroup && !message.senderName.isNullOrBlank()) {
-                Text(
-                    message.senderName,
-                    color = AivoraColors.Primary,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 11.sp,
-                    modifier = Modifier.padding(bottom = 4.dp),
-                )
-            }
-            if (message.forwarded) {
-                Text(
-                    "Forwarded",
-                    color = AivoraColors.TextSecondary,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                    modifier = Modifier.padding(bottom = 4.dp),
-                )
-            }
-            message.replyTo?.let { quote ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 6.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(AivoraColors.Primary.copy(alpha = 0.12f))
-                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .width(3.dp)
-                            .height(28.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(AivoraColors.Primary),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        quote.body,
-                        color = AivoraColors.TextSecondary,
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            if (message.disappeared || message.deletedForEveryone) {
-                Text(
-                    message.body,
-                    color = AivoraColors.TextSecondary,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                )
-            } else if (message.viewOnce) {
-                ViewOnceBubble(
-                    opened = message.mediaUri == null,
-                    onClick = if (!mine && message.mediaUri != null) {
-                        { openViewOnce(message) }
-                    } else {
-                        null
-                    },
-                )
-            } else if (message.isSticker) {
-                Text(
-                    message.body,
-                    style = MaterialTheme.typography.displayMedium,
-                    modifier = Modifier.padding(vertical = 4.dp),
-                )
-            } else if (message.poll != null) {
-                PollBubble(message.poll) { optionId -> vote(message, optionId) }
-            } else if (message.location != null) {
-                LocationBubble(message.location)
-            } else if (message.contact != null) {
-                ContactBubble(message.contact)
-            } else if (message.event != null) {
-                EventBubble(message.event) { answer -> rsvp(message, answer) }
-            } else if (voiceSecs != null) {
-                VoiceNoteContent(
-                    durationSec = voiceSecs,
-                    mediaUrl = message.mediaUri,
-                )
-            } else when (message.mediaKind) {
-                LocalMediaKind.File -> {
-                    FileAttachmentContent(
-                        name = message.fileName ?: message.body.ifBlank { "Document" },
-                        url = message.mediaUri,
-                    )
-                }
-                LocalMediaKind.Video -> {
-                    val ctx = LocalContext.current
-                    message.mediaUri?.let { uri ->
-                        Box(
-                            modifier = Modifier.clickable {
-                                runCatching {
-                                    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
-                                }
-                            },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            ChatMediaImage(
-                                uri = uri,
-                                contentDescription = "Video",
-                                kind = com.aivora.app.data.AutoDownloadPolicy.Kind.Video,
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .clip(CircleShape)
-                                    .background(Color.Black.copy(alpha = 0.45f)),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    AppIcons.PlayArrow,
-                                    contentDescription = "Play",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(28.dp),
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-                    if (message.body.isNotBlank() && message.body != "Video") {
-                        Text(
-                            message.body,
-                            color = AivoraColors.Ink,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(horizontal = 4.dp),
-                        )
-                    }
-                }
-                LocalMediaKind.Image, null -> {
-                    message.mediaUri?.let { uri ->
-                        ChatMediaImage(
-                            uri = uri,
-                            contentDescription = "Photo",
-                            kind = com.aivora.app.data.AutoDownloadPolicy.Kind.Photo,
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-                    if (message.body.isNotBlank() && message.mediaUri == null) {
-                        Text(
-                            message.body,
-                            color = if (message.deletedForEveryone) {
-                                AivoraColors.TextSecondary
-                            } else {
-                                AivoraColors.Ink
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontStyle = if (message.deletedForEveryone) {
-                                androidx.compose.ui.text.font.FontStyle.Italic
-                            } else {
-                                androidx.compose.ui.text.font.FontStyle.Normal
-                            },
-                        )
-                    } else if (message.body.isNotBlank() && message.mediaUri != null &&
-                        message.body != "Photo"
-                    ) {
-                        Text(
-                            message.body,
-                            color = AivoraColors.Ink,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(horizontal = 4.dp),
-                        )
-                    }
-                }
-                LocalMediaKind.Audio -> {
-                    VoiceNoteContent(
-                        durationSec = message.voiceDurationSec ?: 1,
-                        mediaUrl = message.mediaUri,
-                    )
-                }
-            }
-            message.linkPreview?.let { card ->
-                LinkPreviewCard(card)
-            }
-            if (message.reactions.isNotEmpty()) {
-                Row(
-                    modifier = Modifier.padding(top = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    message.reactions.forEach { reaction ->
-                        Text(
-                            "${reaction.emoji} ${reaction.count}".trim(),
-                            fontSize = 12.sp,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(
-                                    if (reaction.mine) AivoraColors.Primary.copy(alpha = 0.18f)
-                                    else AivoraColors.SurfaceMuted,
-                                )
-                                .padding(horizontal = 6.dp, vertical = 2.dp),
-                        )
-                    }
-                }
-            }
-            Row(
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .padding(top = 4.dp, start = if (message.mediaUri != null) 4.dp else 0.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (message.starred) {
-                Icon(
-                        AppIcons.Star,
-                        contentDescription = "Starred",
-                    tint = AivoraColors.Primary,
-                        modifier = Modifier.size(12.dp),
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                }
-                if (voiceSecs != null && mine) {
-                    Icon(
-                        painter = painterResource(AivoraIcons.Mic),
-                        contentDescription = null,
-                        tint = AivoraColors.Primary,
-                        modifier = Modifier.size(12.dp),
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                }
-                if (message.expiresAtIso != null && !message.disappeared) {
-                    Icon(
-                        AppIcons.Timer,
-                        contentDescription = "Disappearing",
-                        tint = AivoraColors.TextSecondary,
-                        modifier = Modifier.size(11.dp),
-                    )
-                    Spacer(modifier = Modifier.width(3.dp))
-                }
-                if (message.edited && !message.deletedForEveryone) {
-                    Text(
-                        "Edited",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontSize = 11.sp,
-                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                        color = AivoraColors.TextSecondary,
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                }
-                Text(
-                    message.time,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontSize = 11.sp,
-                    color = AivoraColors.TextSecondary,
-                )
-                if (mine && !message.deletedForEveryone) {
-                    Spacer(modifier = Modifier.width(4.dp))
-                    DeliveryTicks(displayStatus)
-                }
-            }
-        }
-    }
-}
-
-/** Cheap text bubble — no MaterialTheme lookups, no vector ticks inflate during fling. */
-@Composable
-private fun PlainTextBubble(
-    message: LocalMessage,
-    mine: Boolean,
-    dark: Boolean,
-    isGroup: Boolean,
-    bubbleBg: Color,
-    shape: RoundedCornerShape,
-    displayStatus: MessageDeliveryStatus,
-) {
-    Column(
-        modifier = Modifier
-            .widthIn(max = 260.dp)
-            .wrapContentWidth()
-            .background(bubbleBg, shape)
-            .then(
-                if (!mine && !dark) {
-                    Modifier.border(1.dp, AivoraColors.ChatDivider, shape)
-                } else {
-                    Modifier
-                },
-            )
-            .padding(horizontal = 12.dp, vertical = 7.dp),
-    ) {
-        if (!mine && isGroup && !message.senderName.isNullOrBlank()) {
-            Text(
-                message.senderName,
-                color = AivoraColors.Primary,
-                fontWeight = FontWeight.Medium,
-                fontSize = 11.sp,
-                modifier = Modifier.padding(bottom = 2.dp),
-            )
-        }
-        Text(
-            message.body,
-            color = AivoraColors.Ink,
-            fontSize = 15.sp,
-            lineHeight = 20.sp,
-        )
-        Row(
-            modifier = Modifier
-                .align(Alignment.End)
-                .padding(top = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (message.starred) {
-                Text("★", color = AivoraColors.Primary, fontSize = 11.sp)
-                Spacer(modifier = Modifier.width(3.dp))
-            }
-            if (message.edited) {
-                Text(
-                    "Edited",
-                    fontSize = 11.sp,
-                    color = AivoraColors.TextSecondary,
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-            }
-            Text(
-                message.time,
-                fontSize = 11.sp,
-                color = AivoraColors.TextSecondary,
-            )
-            if (mine) {
-                Spacer(modifier = Modifier.width(4.dp))
-                DeliveryTicks(displayStatus)
-            }
-        }
-    }
-}
-
-@Composable
-private fun DeliveryTicks(status: MessageDeliveryStatus) {
-    val res = when (status) {
-        MessageDeliveryStatus.Sending -> com.aivora.app.ui.icons.AivoraIcons.Clock
-        MessageDeliveryStatus.Sent -> com.aivora.app.ui.icons.AivoraIcons.SingleTick
-        else -> com.aivora.app.ui.icons.AivoraIcons.DoubleTick
-    }
-    Icon(
-        painter = painterResource(res),
-        contentDescription = when (status) {
-            MessageDeliveryStatus.Sending -> "Sending"
-            MessageDeliveryStatus.Sent -> "Sent"
-            MessageDeliveryStatus.Delivered -> "Delivered"
-            else -> "Read"
-        },
-        modifier = Modifier.size(width = 17.dp, height = 12.dp),
-        tint = when (status) {
-            MessageDeliveryStatus.Read -> Color(0xFF53BDEB)
-            else -> AivoraColors.TextSecondary
-        },
-    )
-}
-
 private const val EDIT_WINDOW_SECONDS = 15 * 60L
 
 private fun canEditMessage(m: LocalMessage): Boolean {
@@ -2647,328 +2084,6 @@ private fun canEditMessage(m: LocalMessage): Boolean {
     if (m.body.isBlank() || m.id.startsWith("local-")) return false
     val created = runCatching { java.time.Instant.parse(m.createdAtIso) }.getOrNull() ?: return false
     return java.time.Duration.between(created, java.time.Instant.now()).seconds <= EDIT_WINDOW_SECONDS
-}
-
-@Composable
-private fun ViewOnceBubble(opened: Boolean, onClick: (() -> Unit)?) {
-    Row(
-        modifier = Modifier
-            .widthIn(min = 168.dp)
-            .clip(RoundedCornerShape(AivoraDimens.RadiusMd))
-            .background(AivoraColors.PrimarySoft)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(AivoraColors.Primary.copy(alpha = if (opened) 0.35f else 1f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            ViewOnceEyeIcon(
-                active = !opened,
-                opened = opened,
-                size = 22.dp,
-                tint = Color.White,
-            )
-        }
-        Column {
-            Text(
-                if (opened) "Opened" else "Photo",
-                color = AivoraColors.Ink,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                if (opened) "View once · opened" else "View once photo",
-                color = AivoraColors.TextSecondary,
-                style = MaterialTheme.typography.labelMedium,
-            )
-        }
-    }
-}
-
-@Composable
-private fun FileAttachmentContent(name: String, url: String?) {
-    val context = LocalContext.current
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier
-            .widthIn(min = 180.dp)
-            .clickable(enabled = !url.isNullOrBlank()) {
-                url?.let {
-                    runCatching {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it)))
-                    }
-                }
-            }
-            .padding(vertical = 4.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(AivoraColors.Primary.copy(alpha = 0.15f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                AppIcons.InsertDriveFile,
-                contentDescription = null,
-                tint = AivoraColors.Primary,
-            )
-        }
-        Text(
-            name,
-            color = AivoraColors.Ink,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun LinkPreviewCard(card: com.aivora.app.data.local.LocalLinkPreview) {
-    val context = LocalContext.current
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 8.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(AivoraColors.Primary.copy(alpha = 0.1f))
-            .clickable {
-                runCatching {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(card.url)))
-                }
-            }
-            .padding(10.dp),
-    ) {
-        card.imageUrl?.takeIf { it.isNotBlank() }?.let { img ->
-            AsyncImage(
-                model = rememberBubbleImageModel(img, width = 320.dp, height = 120.dp),
-                contentDescription = null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(120.dp)
-                    .clip(RoundedCornerShape(6.dp)),
-                contentScale = ContentScale.Crop,
-            )
-            Spacer(Modifier.height(8.dp))
-        }
-        Text(
-            card.title ?: card.site ?: card.url,
-            color = AivoraColors.Ink,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        card.description?.takeIf { it.isNotBlank() }?.let {
-            Text(
-                it,
-                color = AivoraColors.TextSecondary,
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Text(
-            card.site ?: card.url,
-            color = AivoraColors.Primary,
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-/** Flat progress track — Canvas bar waveforms were too costly while scrolling past voice rows. */
-@Composable
-private fun VoiceProgressTrack(
-    progress: Float,
-    modifier: Modifier = Modifier,
-    activeColor: Color = AivoraColors.Primary,
-    idleColor: Color = AivoraColors.Primary.copy(alpha = 0.22f),
-) {
-    val p = progress.coerceIn(0f, 1f)
-    Box(
-        modifier = modifier
-            .height(4.dp)
-            .background(idleColor, RoundedCornerShape(2.dp)),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(p.coerceAtLeast(0.02f))
-                .height(4.dp)
-                .background(activeColor, RoundedCornerShape(2.dp)),
-        )
-    }
-}
-
-@Composable
-private fun VoiceNoteContent(durationSec: Int, mediaUrl: String? = null) {
-    val context = LocalContext.current
-    var playing by remember(mediaUrl) { mutableStateOf(false) }
-    var ready by remember(mediaUrl) { mutableStateOf(false) }
-    var progress by remember(mediaUrl) { mutableStateOf(0f) }
-    var positionSec by remember(mediaUrl) { mutableStateOf(0) }
-    var loading by remember(mediaUrl) { mutableStateOf(false) }
-    val playerHolder = remember(mediaUrl) { arrayOf<MediaPlayer?>(null) }
-
-    // Create MediaPlayer only on first play — scrolling past voice rows must stay cheap.
-    DisposableEffect(mediaUrl) {
-        onDispose {
-            playing = false
-            ready = false
-            loading = false
-            val mp = playerHolder[0]
-            playerHolder[0] = null
-            runCatching {
-                mp?.reset()
-                mp?.release()
-            }
-        }
-    }
-
-    LaunchedEffect(playing, mediaUrl) {
-        while (playing) {
-            val mp = playerHolder[0] ?: break
-            val dur = runCatching { mp.duration }.getOrDefault(0).coerceAtLeast(1)
-            val pos = runCatching { mp.currentPosition }.getOrDefault(0)
-            progress = pos.toFloat() / dur.toFloat()
-            positionSec = (pos / 1000).coerceAtLeast(0)
-            delay(200)
-        }
-    }
-
-    fun ensurePlayerAndPlay() {
-        val url = mediaUrl ?: return
-        if (url.isBlank()) return
-        val existing = playerHolder[0]
-        if (existing != null && ready) {
-            runCatching { existing.start() }
-            playing = true
-            return
-        }
-        if (loading) return
-        loading = true
-        val mp = MediaPlayer()
-        playerHolder[0] = mp
-        try {
-            mp.setDataSource(context, Uri.parse(url))
-            mp.setOnPreparedListener {
-                ready = true
-                loading = false
-                runCatching { mp.start() }
-                playing = true
-            }
-            mp.setOnCompletionListener {
-                playing = false
-                progress = 0f
-                positionSec = 0
-                runCatching { mp.seekTo(0) }
-            }
-            mp.setOnErrorListener { _, _, _ ->
-                loading = false
-                ready = false
-                playing = false
-                true
-            }
-            mp.prepareAsync()
-        } catch (_: Exception) {
-            loading = false
-            ready = false
-            playerHolder[0] = null
-            runCatching { mp.release() }
-        }
-    }
-
-    fun togglePlay() {
-        if (mediaUrl.isNullOrBlank()) return
-        val mp = playerHolder[0]
-        if (playing && mp != null) {
-            runCatching { mp.pause() }
-            playing = false
-            return
-        }
-        ensurePlayerAndPlay()
-    }
-
-    fun seekToFraction(fraction: Float) {
-        val next = fraction.coerceIn(0f, 1f)
-        progress = next
-        val mp = playerHolder[0]
-        if (mp != null && ready) {
-            val dur = runCatching { mp.duration }.getOrDefault(0)
-            if (dur > 0) {
-                val ms = (next * dur).toInt().coerceIn(0, dur)
-                runCatching { mp.seekTo(ms) }
-                positionSec = ms / 1000
-                return
-            }
-        }
-        if (durationSec > 0) {
-            positionSec = (next * durationSec).toInt().coerceIn(0, durationSec)
-        }
-    }
-
-    Column(
-        modifier = Modifier.widthIn(min = 180.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(AivoraColors.Primary, CircleShape)
-                    .clickable(enabled = !mediaUrl.isNullOrBlank(), onClick = { togglePlay() }),
-                contentAlignment = Alignment.Center,
-            ) {
-                when {
-                    loading -> Text("…", color = Color.White, fontWeight = FontWeight.Bold)
-                    playing -> Text("❚❚", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    else -> Icon(
-                        AppIcons.PlayArrow,
-                        contentDescription = "Play",
-                        tint = Color.White,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-            }
-            VoiceProgressTrack(
-                progress = if (playing || progress > 0f) progress else 0f,
-                modifier = Modifier
-                    .weight(1f)
-                    .then(
-                        if (playing) {
-                            Modifier.pointerInput(mediaUrl, ready, durationSec) {
-                                detectTapGestures { offset ->
-                                    val w = size.width.toFloat().coerceAtLeast(1f)
-                                    seekToFraction(offset.x / w)
-                                }
-                            }
-                        } else {
-                            Modifier
-                        },
-                    ),
-            )
-        }
-        Text(
-            formatVoiceDuration(if (playing || progress > 0f) positionSec else durationSec),
-            color = AivoraColors.TextSecondary,
-            fontSize = 11.sp,
-            modifier = Modifier.padding(start = 46.dp),
-        )
-    }
 }
 
 private fun formatVoiceDuration(sec: Int): String {
@@ -3433,15 +2548,3 @@ private fun StickerPickerSheet(
     }
 }
 
-private val BubbleMineShape = RoundedCornerShape(
-    topStart = 16.dp,
-    topEnd = 16.dp,
-    bottomStart = 16.dp,
-    bottomEnd = 4.dp,
-)
-private val BubbleOtherShape = RoundedCornerShape(
-    topStart = 16.dp,
-    topEnd = 16.dp,
-    bottomStart = 4.dp,
-    bottomEnd = 16.dp,
-)

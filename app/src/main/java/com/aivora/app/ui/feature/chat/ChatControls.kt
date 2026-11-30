@@ -4,7 +4,6 @@ import com.aivora.app.ui.icons.AppIcons
 
 import android.content.Context
 import android.widget.Toast
-import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,6 +54,7 @@ import com.aivora.app.ui.components.AivoraSheetAction
 import com.aivora.app.ui.components.OverflowMenuItem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.getValue
 
 /** Shared mute / pin / archive / block helpers used by home long-press and in-chat menu. */
 object ChatControls {
@@ -531,70 +530,6 @@ object ChatControls {
         )
     }
 
-    /** Same actions as [sheetActions], shaped for the chat ⋮ overflow menu. */
-    fun overflowMenuItems(
-        chat: LocalChat,
-        scope: CoroutineScope,
-        context: Context,
-        api: AivoraApi,
-        useRemote: Boolean,
-        includeSearch: Boolean = true,
-        includeClear: Boolean = true,
-        includeReport: Boolean = true,
-        includeMedia: Boolean = false,
-        onDismiss: () -> Unit,
-        onSearch: (() -> Unit)? = null,
-        onClear: (() -> Unit)? = null,
-        onReport: (() -> Unit)? = null,
-        onViewInfo: (() -> Unit)? = null,
-        onMedia: (() -> Unit)? = null,
-        onWallpaper: (() -> Unit)? = null,
-        onScheduleCall: (() -> Unit)? = null,
-        onExport: (() -> Unit)? = null,
-        onBlockRequest: (() -> Unit)? = null,
-        onAfterArchive: ((archived: Boolean) -> Unit)? = null,
-    ): List<OverflowMenuItem> {
-        val sheets = sheetActions(
-            chat = chat,
-            scope = scope,
-            context = context,
-            api = api,
-            useRemote = useRemote,
-            includeSearch = includeSearch,
-            includeClear = includeClear,
-            includeReport = includeReport,
-            onDismiss = onDismiss,
-            onSearch = onSearch,
-            onClear = onClear,
-            onReport = onReport,
-            onViewInfo = onViewInfo,
-            onWallpaper = onWallpaper,
-            onScheduleCall = onScheduleCall,
-            onExport = onExport,
-            onAfterArchive = onAfterArchive,
-        ).toMutableList()
-        if (includeMedia && onMedia != null) {
-            val insertAt = sheets.indexOfFirst { it.label == "Search" }.let { if (it < 0) 1 else it + 1 }
-            sheets.add(
-                insertAt.coerceAtMost(sheets.size),
-                AivoraSheetAction("Media", AppIcons.Photo) {
-                    onDismiss()
-                    onMedia()
-                },
-            )
-        }
-        // Prefer confirm dialog for block when provided.
-        if (onBlockRequest != null && !chat.blockedByMe && !chat.isGroup) {
-            val idx = sheets.indexOfFirst { it.label == "Block" }
-            if (idx >= 0) {
-                sheets[idx] = AivoraSheetAction("Block", AppIcons.Block, danger = true) {
-                    onDismiss()
-                    onBlockRequest()
-                }
-            }
-        }
-        return sheets.map { OverflowMenuItem(it.label, it.icon, it.danger, it.onClick) }
-    }
 }
 
 private val WallpaperChoices = listOf(

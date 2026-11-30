@@ -34,31 +34,3 @@ data class PresenceData(
     @SerialName("last_seen_at") val lastSeenAt: String? = null,
 )
 
-@Serializable
-data class PresenceSnapshotData(
-    @SerialName("conversation_id") val conversationId: String? = null,
-    @SerialName("online_user_ids") val onlineUserIds: List<String> = emptyList(),
-)
-
-@Serializable
-data class ReceiptData(
-    @SerialName("conversation_id") val conversationId: String? = null,
-    @SerialName("message_id") val messageId: String? = null,
-    val status: String? = null,
-)
-
-@Serializable
-data class ConversationReadData(
-    @SerialName("conversation_id") val conversationId: String? = null,
-    @SerialName("message_id") val messageId: String? = null,
-)
-
-@Serializable
-data class AuthOkData(
-    @SerialName("user_id") val userId: String? = null,
-)
-
-@Serializable
-data class AnsweredElsewhereData(
-    @SerialName("call_id") val callId: String? = null,
-)

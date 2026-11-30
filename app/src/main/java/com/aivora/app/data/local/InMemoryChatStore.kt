@@ -264,23 +264,6 @@ object InMemoryChatStore {
         )
     }
 
-    /** Ensure a 1:1 chat exists for [title]; returns chat id. */
-    fun openOrCreateDirect(title: String): String {
-        val existing = _chats.value.find { it.title.equals(title, ignoreCase = true) }
-        if (existing != null) return existing.id
-
-        val id = "c-${kotlin.math.abs(title.hashCode())}"
-        val chat = LocalChat(
-            id = id,
-            title = title,
-            preview = "Say hello",
-            time = "Now",
-        )
-        _chats.update { listOf(chat) + it.filterNot { c -> c.id == id } }
-        messageFlow(id)
-        return id
-    }
-
     fun markRead(chatId: String) {
         _chats.update { list ->
             list.map { if (it.id == chatId) it.copy(unread = 0) else it }

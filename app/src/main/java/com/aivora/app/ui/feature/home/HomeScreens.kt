@@ -5,11 +5,9 @@ import com.aivora.app.ui.icons.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -27,8 +25,6 @@ import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Delete
@@ -38,15 +34,10 @@ import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.PushPin
-import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -63,12 +54,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import kotlinx.coroutines.Dispatchers
@@ -126,6 +115,8 @@ import com.aivora.app.ui.navigation.Routes
 import com.aivora.app.ui.theme.AivoraColors
 import com.aivora.app.ui.theme.AivoraDimens
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 private enum class ChatFilter(val label: String) {
     All("All"),
@@ -453,23 +444,6 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeFab(icon: ImageVector, contentDescription: String, onClick: () -> Unit) {
-                FloatingActionButton(
-        onClick = onClick,
-        containerColor = AivoraColors.Primary,
-        contentColor = AivoraColors.OnPrimary,
-        elevation = FloatingActionButtonDefaults.elevation(
-            defaultElevation = 4.dp,
-            pressedElevation = 8.dp,
-        ),
-        modifier = Modifier.size(AivoraDimens.FabSize),
-        shape = CircleShape,
-    ) {
-        Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(22.dp))
-    }
-}
-
-@Composable
 private fun HomeFabRes(
     @androidx.annotation.DrawableRes iconRes: Int,
     contentDescription: String,
@@ -494,7 +468,6 @@ private fun HomeFabRes(
         )
     }
 }
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -857,101 +830,6 @@ private fun HomeSearchBar(
             disabledBorderColor = Color.Transparent,
         ),
     )
-}
-
-@Composable
-private fun HomeChatRow(
-    chat: LocalChat,
-    onOpen: () -> Unit,
-    onLongPress: () -> Unit,
-) {
-    val open by rememberUpdatedState(onOpen)
-    val longPress by rememberUpdatedState(onLongPress)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-            .pointerInput(chat.id) {
-                detectTapGestures(
-                    onTap = { open() },
-                    onLongPress = { longPress() },
-                )
-            }
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-        Avatar(chat.title, size = 52, imageUrl = chat.avatarUrl)
-        Spacer(modifier = Modifier.width(14.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    chat.title,
-                                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = AivoraColors.Ink,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (chat.pinned) {
-                    Spacer(Modifier.width(6.dp))
-                    Icon(
-                        AppIcons.PushPin,
-                        contentDescription = "Pinned",
-                        tint = AivoraColors.TextSecondary,
-                        modifier = Modifier.size(14.dp),
-                    )
-                }
-                if (chat.isMuted) {
-                    Spacer(Modifier.width(6.dp))
-                    Icon(
-                        AppIcons.NotificationsOff,
-                        contentDescription = "Muted",
-                        tint = AivoraColors.TextSecondary,
-                        modifier = Modifier.size(14.dp),
-                    )
-                }
-            }
-            Spacer(Modifier.height(2.dp))
-                                Text(
-                                    chat.listPreview,
-                fontSize = 14.sp,
-                color = AivoraColors.TextSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Spacer(Modifier.width(10.dp))
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
-                                    chat.time,
-                fontSize = 12.sp,
-                color = if (chat.unread > 0) AivoraColors.Primary else AivoraColors.TextSecondary,
-                                )
-                                if (chat.unread > 0) {
-                Spacer(modifier = Modifier.height(6.dp))
-                                    UnreadBadge(chat.unread)
-                                }
-        }
-    }
-}
-
-@Composable
-private fun UnreadBadge(count: Int) {
-    Box(
-        modifier = Modifier
-            .size(18.dp)
-            .clip(CircleShape)
-            .background(AivoraColors.Primary),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            "$count",
-            fontSize = 10.sp,
-            color = AivoraColors.OnPrimary,
-            fontWeight = FontWeight.Bold,
-            lineHeight = 10.sp,
-        )
-    }
 }
 
 @Composable
@@ -1695,7 +1573,6 @@ private fun ProfileTab(
         )
     }
 }
-
 
 @Composable
 private fun ProfileStatusSheet(

@@ -1,7 +1,6 @@
 package com.aivora.app.ui.motion
 
 import android.provider.Settings
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -10,15 +9,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-
-/** Emphasized decelerate — settles quickly without bounce. */
-val AivoraEmphasizedDecel = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
-val AivoraEmphasizedAccel = CubicBezierEasing(0.3f, 0.0f, 1.0f, 1.0f)
+import androidx.compose.runtime.getValue
 
 /** Snappy chrome (buttons, small state). */
 val AivoraSnap = spring<Float>(
@@ -27,14 +22,6 @@ val AivoraSnap = spring<Float>(
 )
 
 val AivoraTweenFast = tween<Float>(durationMillis = 120, easing = FastOutSlowInEasing)
-val AivoraTweenMed = tween<Float>(durationMillis = 160, easing = AivoraEmphasizedDecel)
-
-/**
- * Nav timings — short fade only (low-RAM friendly).
- * Keep [NavTransitions] in sync with these.
- */
-const val AivoraNavFadeMs = 120
-const val AivoraNavSlideMs = 120
 
 /** System animator scale, refreshed from Activity resume. */
 object MotionPrefs {
@@ -52,8 +39,6 @@ object MotionPrefs {
         }.getOrDefault(1f)
     }
 
-    fun scaledNavFadeMs(): Int =
-        (AivoraNavFadeMs * animatorDurationScale).toInt().coerceAtLeast(0)
 }
 
 @Composable

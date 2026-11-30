@@ -19,11 +19,3 @@ data class ScheduledCallRespondBody(
     @SerialName("action") val action: String,
 )
 
-@Serializable
-data class ScheduledCallUpdateBody(
-    @SerialName("title") val title: String? = null,
-    @SerialName("media") val media: String? = null,
-    @SerialName("starts_at") val startsAt: String? = null,
-    @SerialName("duration_minutes") val durationMinutes: Int? = null,
-    @SerialName("reminder_minutes") val reminderMinutes: Int? = null,
-)
